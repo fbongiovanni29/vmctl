@@ -1,0 +1,45 @@
+#cloud-config
+users:
+  - default
+  - name: ubuntu
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - REPLACE_WITH_YOUR_PUBLIC_KEY
+
+ssh_pwauth: false
+
+packages:
+  - git
+  - curl
+  - jq
+  - ripgrep
+  - fd-find
+  - build-essential
+  - python3
+  - python3-pip
+  - unzip
+  - htop
+  - tmux
+
+write_files:
+  - path: /etc/profile.d/claude-dev.sh
+    owner: root:root
+    permissions: "0644"
+    content: |
+      export PATH="$PATH:/usr/local/bin"
+      # Set ANTHROPIC_API_KEY in your environment or pass via --secret-file
+      if [ -f /mnt/secrets/anthropic_api_key ]; then
+        export ANTHROPIC_API_KEY=$(cat /mnt/secrets/anthropic_api_key)
+      fi
+
+runcmd:
+  # Install Node.js 22 LTS
+  - [ sh, -lc, "curl -fsSL https://deb.nodesource.com/setup_22.x | bash -" ]
+  - [ sh, -lc, "apt-get install -y nodejs" ]
+  # Install Claude Code
+  - [ sh, -lc, "npm install -g @anthropic-ai/claude-code" ]
+  # Enable SSH
+  - [ sh, -lc, "systemctl enable ssh || true" ]
+  - [ sh, -lc, "systemctl restart ssh || systemctl restart sshd || true" ]

@@ -1,0 +1,5 @@
+artifact_path  = "artifacts/webvm-dev.img"
+manifest_path  = "artifacts/webvm-manifest.json"
+image_name     = "demo/webvm"
+image_version  = "dev"
+base_image_url = "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img"

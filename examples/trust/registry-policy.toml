@@ -1,0 +1,9 @@
+default_require_signature = false
+
+[[repositories]]
+name = "org/secure"
+require_signature = true
+
+[[repositories]]
+name = "org/team/*"
+require_signature = true

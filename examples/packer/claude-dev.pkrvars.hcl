@@ -1,0 +1,5 @@
+artifact_path  = "artifacts/claude-dev.img"
+manifest_path  = "artifacts/claude-dev-manifest.json"
+image_name     = "tools/claude-dev"
+image_version  = "dev"
+base_image_url = "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img"

@@ -1,0 +1,5 @@
+require_signature = true
+
+[[trusted_keys]]
+name = "example-publisher"
+path = "example.verify.key"

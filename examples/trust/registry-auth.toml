@@ -1,0 +1,9 @@
+[[tokens]]
+token = "team-a-token"
+write_prefixes = ["org/a/"]
+read_prefixes = ["org/a/"]
+
+[[tokens]]
+token = "team-b-token"
+write_prefixes = ["org/b/"]
+read_prefixes = ["org/b/"]

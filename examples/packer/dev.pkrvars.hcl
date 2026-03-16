@@ -1,0 +1,5 @@
+artifact_path = "artifacts/microvm-dev.img"
+manifest_path = "artifacts/microvm-manifest.json"
+image_name    = "demo/microvm"
+image_version = "dev"
+base_image_url = "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img"

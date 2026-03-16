@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>microvms Production QA Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg-grid"></div>
+    <header class="shell hero">
+      <p class="eyebrow">microvms</p>
+      <h1>Production QA Guide</h1>
+      <p class="lead">
+        One page to validate release readiness for CLI + Registry across Linux,
+        macOS, and Windows.
+      </p>
+      <div class="status-strip">
+        <div>
+          <p class="label">Readiness</p>
+          <p id="readinessPercent" class="value">0%</p>
+        </div>
+        <div>
+          <p class="label">Current Verdict</p>
+          <p id="verdict" class="value verdict blocked">BLOCKED</p>
+        </div>
+        <div>
+          <p class="label">Open Blockers</p>
+          <p id="openBlockers" class="value">0</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="panel">
+        <h2>1. Scope and Platform Baseline</h2>
+        <p>
+          These should remain fixed during a QA cycle. Change them only between
+          releases.
+        </p>
+        <ul>
+          <li>Product scope: <code>apps/cli</code> and <code>apps/registry</code> only</li>
+          <li>Platform target: Linux, macOS, Windows</li>
+          <li>Topology: stateless registry behind LB + external blob store</li>
+          <li>Backends: <code>fs</code> required, <code>s3/gcs/azblob</code> optional</li>
+        </ul>
+      </section>
+
+      <section class="panel split">
+        <div>
+          <h2>2. Required QA Gates</h2>
+          <p>Every release candidate must pass all commands below.</p>
+          <pre><code id="qaCmds">cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace --all-features
+cargo build --workspace --all-features
+./scripts/qa/full-flow.sh
+cargo llvm-cov --workspace --summary-only</code></pre>
+          <button class="copy-btn" data-copy="qaCmds">Copy QA Commands</button>
+        </div>
+        <div>
+          <h2>3. Token Lifecycle Policy</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>Scope</th>
+                <th>Rotate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CI Write</td>
+                <td>Publish pipeline write-only</td>
+                <td>30 days</td>
+              </tr>
+              <tr>
+                <td>Runtime Read</td>
+                <td>Pull/list/metrics read-only</td>
+                <td>60 days</td>
+              </tr>
+              <tr>
+                <td>Admin</td>
+                <td>Restricted emergency use</td>
+                <td>14 days</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="small">
+            Rotation must include dual-token overlap, migration, revoke, and
+            negative access test.
+          </p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>4. Backup and Restore Drill</h2>
+        <div class="cmd-grid">
+          <article>
+            <h3>Backup</h3>
+            <pre><code id="backupCmd">./scripts/ops/backup-registry.sh</code></pre>
+            <button class="copy-btn" data-copy="backupCmd">Copy</button>
+          </article>
+          <article>
+            <h3>Restore</h3>
+            <pre><code id="restoreCmd">./scripts/ops/restore-registry.sh &lt;STAMP&gt;</code></pre>
+            <button class="copy-btn" data-copy="restoreCmd">Copy</button>
+          </article>
+          <article>
+            <h3>Post-Restore Validate</h3>
+            <pre><code id="validateCmd">cargo run -p microvm-registry
+./target/debug/vmctl list-tags --registry http://127.0.0.1:8080 --name &lt;repo&gt;
+curl -fsS http://127.0.0.1:8080/v1/metrics</code></pre>
+            <button class="copy-btn" data-copy="validateCmd">Copy</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>5. Release Readiness Checklist</h2>
+        <p>Mark each item only when evidence exists in CI logs or runbooks.</p>
+        <div id="checklist" class="checklist"></div>
+      </section>
+
+      <section class="panel">
+        <h2>6. Exact Runbook (Command + Validation)</h2>
+        <div class="runbook">
+          <article class="run-step">
+            <h3>Step 1: Format</h3>
+            <pre><code>cargo fmt --all -- --check</code></pre>
+            <p class="small">Pass if exit code is 0 and rustfmt prints no changes.</p>
+          </article>
+          <article class="run-step">
+            <h3>Step 2: Lint</h3>
+            <pre><code>cargo clippy --workspace --all-targets --all-features -- -D warnings</code></pre>
+            <p class="small">Pass if exit code is 0 and no clippy error remains.</p>
+          </article>
+          <article class="run-step">
+            <h3>Step 3: Tests</h3>
+            <pre><code>cargo test --workspace --all-features</code></pre>
+            <p class="small">Pass if summary reports all tests passed.</p>
+          </article>
+          <article class="run-step">
+            <h3>Step 4: Build</h3>
+            <pre><code>cargo build --workspace --all-features</code></pre>
+            <p class="small">Pass if all crates build successfully.</p>
+          </article>
+          <article class="run-step">
+            <h3>Step 5: End-to-end QA</h3>
+            <pre><code>./scripts/qa/full-flow.sh</code></pre>
+            <p class="small">Pass if script reaches <code>[qa] done</code>.</p>
+          </article>
+          <article class="run-step">
+            <h3>Step 6: Coverage Guard</h3>
+            <pre><code>cargo llvm-cov --workspace --summary-only</code></pre>
+            <p class="small">Pass if TOTAL line coverage does not regress.</p>
+          </article>
+          <article class="run-step">
+            <h3>Step 7: Registry API Smoke</h3>
+            <pre><code>cargo run -p microvm-registry
+curl -i http://127.0.0.1:8080/v2/
+curl -i http://127.0.0.1:8080/v1/metrics</code></pre>
+            <p class="small">Pass if endpoints respond with 200 or expected 401 under auth.</p>
+          </article>
+          <article class="run-step">
+            <h3>Step 8: Push/Pull Smoke</h3>
+            <pre><code>./target/debug/vmctl push --registry http://127.0.0.1:8080 --name demo/microvm --reference qa --file artifacts/microvm-dev.img --microvm-manifest artifacts/microvm-manifest.json
+./target/debug/vmctl pull --registry http://127.0.0.1:8080 --name demo/microvm --reference qa --out-dir artifacts/pulled --allow-unsigned true</code></pre>
+            <p class="small">Pass if push prints manifest digest and pull completes cleanly.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>7. Go / No-Go Output</h2>
+        <div class="go-no-go">
+          <p id="goNoGoText" class="go-no-go-text">
+            NO-GO: complete required checklist items.
+          </p>
+          <p id="goNoGoDetails" class="small">
+            Blockers will appear here once checklist is in progress.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="shell foot">
+      <p>
+        Source of truth: <code>docs/PROD_QA_GUIDE.md</code> and
+        <code>README.md</code>.
+      </p>
+      <button id="resetBtn" class="ghost-btn">Reset Checklist</button>
+    </footer>
+
+    <script src="./script.js"></script>
+  </body>
+</html>

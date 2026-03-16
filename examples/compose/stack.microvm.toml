@@ -1,0 +1,10 @@
+[services.web]
+instance = "web-vm"
+rootfs = "artifacts/webvm-dev.img"
+ssh_port = 2222
+publish = ["8080:80"]
+wait_http = ["http://127.0.0.1:8080"]
+
+[services.worker]
+instance = "worker-vm"
+rootfs = "artifacts/microvm-dev.img"

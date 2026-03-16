@@ -1,0 +1,33 @@
+#cloud-config
+users:
+  - default
+  - name: ubuntu
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHhTdrXr1HzpvTTr3OV3Ft9gsm6Ue84oCoq0GhepGhFT francis-bongiovanni@francis-bongiovanni-Adder-WS
+
+ssh_pwauth: false
+packages:
+  - nginx
+
+write_files:
+  - path: /var/www/html/index.html
+    owner: root:root
+    permissions: "0644"
+    content: |
+      <!doctype html>
+      <html>
+        <head><title>microvm webvm</title></head>
+        <body>
+          <h1>microvm webvm is running</h1>
+          <p>served by nginx inside a microVM</p>
+        </body>
+      </html>
+
+runcmd:
+  - [ sh, -lc, "systemctl enable nginx" ]
+  - [ sh, -lc, "systemctl restart nginx" ]
+  - [ sh, -lc, "systemctl enable ssh || true" ]
+  - [ sh, -lc, "systemctl restart ssh || systemctl restart sshd || true" ]

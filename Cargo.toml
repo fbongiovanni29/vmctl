@@ -1,0 +1,9 @@
+[workspace]
+resolver = "2"
+members = [
+  "apps/cli",
+  "apps/registry",
+  "crates/core",
+  "crates/storage",
+  "crates/oci",
+]

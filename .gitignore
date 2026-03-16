@@ -1,0 +1,14 @@
+/target
+artifacts/
+.microvm-registry-data/
+.microvm/
+.DS_Store
+
+# Tauri
+/src-tauri/target
+/src-tauri/.idea
+/src-tauri/.vscode
+
+# Node
+node_modules
+.tmp/

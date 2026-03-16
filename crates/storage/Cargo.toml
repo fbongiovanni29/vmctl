@@ -1,0 +1,21 @@
+[package]
+name = "microvm-storage"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+default = []
+azblob = ["opendal/services-azblob"]
+gcs = ["opendal/services-gcs"]
+s3 = ["opendal/services-s3"]
+
+[dependencies]
+async-trait = "0.1"
+opendal = { version = "0.55", default-features = false, features = ["services-memory"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["fs", "sync", "macros", "rt-multi-thread"] }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
